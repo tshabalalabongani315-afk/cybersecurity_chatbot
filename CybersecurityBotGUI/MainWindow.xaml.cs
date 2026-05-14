@@ -14,6 +14,8 @@ namespace CybersecurityBotGUI
     {
         private AudioPlayer audioPlayer = new AudioPlayer();
         private string userName = "";
+        private ResponseHandler responder;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -46,6 +48,13 @@ namespace CybersecurityBotGUI
             AsciiArtTextBlock.Text = ascii;
         }
 
+        private void EnableChat()
+        {
+            UserInputTextBox.IsEnabled = true;
+            SendButton.IsEnabled = true;
+            UserInputTextBox.Focus();
+        }
+
         private void SubmitNameButton_Click(object sender, RoutedEventArgs e)
         {
             string input = NameTextBox.Text.Trim();
@@ -54,26 +63,27 @@ namespace CybersecurityBotGUI
                 MessageBox.Show("Name cannot be empty.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            // Reject names containing digits (numbers)
-            if (System.Linq.Enumerable.Any(input, char.IsDigit))
+            if (input.Any(char.IsDigit))
             {
                 MessageBox.Show("Name cannot contain numbers.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             userName = input;
+
+            // Instantiate the response handler
+            responder = new ResponseHandler(userName);
+
             ChatListBox.Items.Clear();
             ChatListBox.Items.Add($"Bot: Welcome, {userName}! How can I help you today?");
-            // Optionally, disable the name input controls after submission
+
+            // Disable name input and enable chat area
             NameTextBox.IsEnabled = false;
             SubmitNameButton.IsEnabled = false;
+            NameInputBorder.Visibility = Visibility.Collapsed; // hide the name input area (optional)
+
+            EnableChat();
         }
 
-        private void EnableChat()
-        {
-            UserInputTextBox.IsEnabled = true;
-            SendButton.IsEnabled = true;
-            UserInputTextBox.Focus();
-        }
 
         private void UserInputTextBox_KeyDown(object sender, KeyEventArgs e)
         {
@@ -92,12 +102,15 @@ namespace CybersecurityBotGUI
             // Add user message to chat
             ChatListBox.Items.Add($"You: {userMessage}");
 
-            // TODO: Call ResponseHandler to get bot reply 
-            string botReply = "I'm not fully implemented yet. Ask me about passwords, phishing, or safe browsing.";
+            // Get bot response using ResponseHandler
+            string botReply = responder.GetResponse(userMessage);
             ChatListBox.Items.Add($"Bot: {botReply}");
 
+            // Clear input and refocus
             UserInputTextBox.Clear();
             UserInputTextBox.Focus();
+
+            // Scroll to bottom of chat list (optional)
+            ChatListBox.ScrollIntoView(ChatListBox.Items[ChatListBox.Items.Count - 1]);
         }
     }
-}
