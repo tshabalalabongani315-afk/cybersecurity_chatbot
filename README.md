@@ -68,7 +68,7 @@ https://github.com/EMGPPT/prog6221-g3-2026-part2-st10446555/actions/workflows/do
 
 ## Video Presentation
 
-[Unlisted YouTube Link](https://www.youtube.com/watch?v=qMl_D_tXlrk)
+[Unlisted YouTube Link]([https://www.youtube.com/watch?v=qMl_D_tXlrk])
 
 ---
 
