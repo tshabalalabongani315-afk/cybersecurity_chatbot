@@ -9,7 +9,7 @@ namespace CybersecurityBotGUI
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    
+
     public partial class MainWindow : Window
     {
         private AudioPlayer audioPlayer = new AudioPlayer();
@@ -114,3 +114,4 @@ namespace CybersecurityBotGUI
             ChatListBox.ScrollIntoView(ChatListBox.Items[ChatListBox.Items.Count - 1]);
         }
     }
+}
