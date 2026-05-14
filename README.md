@@ -41,21 +41,20 @@ A WPF desktop application that educates users about cybersecurity. Features a mo
 
 ## Project Structure
 
-.
-├── .github/workflows/dotnet.yml      # CI workflow
-├── CybersecurityBotGUI/              # WPF application
-│   ├── MainWindow.xaml               # GUI layout
-│   ├── MainWindow.xaml.cs            # Code‑behind
-│   ├── ResponseHandler.cs            # Chat logic (keywords, random, memory, sentiment)
-│   ├── AudioPlayer.cs                # Voice greeting
-│   ├── ChatMessage.cs                # Model for chat bubbles
-│   ├── UserBotColorConverter.cs      # Bubble colours
-│   ├── AlignmentConverter.cs         # Bubble alignment
-│   ├── greeting(1).wav               # Voice file
-│   └── CybersecurityBotGUI.csproj
-├── ConsoleApp/                       (optional – old console project)
-├── .gitignore
-└── README.md
+- .github/workflows/dotnet.yml      # CI workflow
+- CybersecurityBotGUI/              # WPF application
+	- MainWindow.xaml               # GUI layout
+	- MainWindow.xaml.cs            # Code‑behind
+	- ResponseHandler.cs            # Chat logic (keywords, random, memory, sentiment)
+	- AudioPlayer.cs                # Voice greeting
+	- ChatMessage.cs                # Model for chat bubbles
+	- UserBotColorConverter.cs      # Bubble colours
+	- AlignmentConverter.cs         # Bubble alignment
+	- greeting(1).wav               # Voice file
+	- CybersecurityBotGUI.csproj
+- ConsoleApp/                       ( old console project)
+- .gitignore
+- README.md
 
 ---
 
