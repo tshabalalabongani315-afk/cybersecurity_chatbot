@@ -56,7 +56,16 @@ namespace CybersecurityBotGUI
         {
             UserInputTextBox.IsEnabled = true;
             SendButton.IsEnabled = true;
+            ClearChatButton.IsEnabled = true;
             UserInputTextBox.Focus();
+        }
+
+        private void ScrollChatToBottom()
+        {
+            if (ChatListBox.Items.Count > 0)
+            {
+                ChatListBox.ScrollIntoView(ChatListBox.Items[ChatListBox.Items.Count - 1]);
+            }
         }
 
         private void SubmitNameButton_Click(object sender, RoutedEventArgs e)
@@ -86,8 +95,13 @@ namespace CybersecurityBotGUI
             NameInputBorder.Visibility = Visibility.Collapsed; // hide the name input area (optional)
 
             EnableChat();
+            ScrollChatToBottom();
         }
 
+        private void ClearChatButton_Click(object sender, RoutedEventArgs e)
+        {
+            chatMessages.Clear();
+        }
 
         private void UserInputTextBox_KeyDown(object sender, KeyEventArgs e)
         {
@@ -114,8 +128,7 @@ namespace CybersecurityBotGUI
             UserInputTextBox.Clear();
             UserInputTextBox.Focus();
 
-            // Scroll to bottom of chat list (optional)
-            ChatListBox.ScrollIntoView(ChatListBox.Items[ChatListBox.Items.Count - 1]);
+            ScrollChatToBottom();
         }
     }
 }
