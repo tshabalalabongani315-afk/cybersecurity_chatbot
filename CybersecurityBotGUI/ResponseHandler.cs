@@ -19,7 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace My_Cybersecurity_Awareness_Bot
+namespace CybersecurityBotGUI
 {
     /// Handles generating responses based on user input.
     internal class ResponseHandler

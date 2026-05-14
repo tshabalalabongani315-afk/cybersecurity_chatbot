@@ -21,7 +21,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace My_Cybersecurity_Awareness_Bot
+namespace CybersecurityBotGUI
 {
     internal class AudioPlayer
     {
