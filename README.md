@@ -56,6 +56,7 @@ A WPF desktop application that educates users about cybersecurity. Features a mo
 ├── ConsoleApp/                       (optional – old console project)
 ├── .gitignore
 └── README.md
+
 ---
 
 ## Continuous Integration
