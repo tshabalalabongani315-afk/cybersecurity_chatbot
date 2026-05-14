@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Linq;
 using System.Windows.Input;
+using System.Collections.ObjectModel;
 
 // Part 2 
 
@@ -12,6 +13,7 @@ namespace CybersecurityBotGUI
 
     public partial class MainWindow : Window
     {
+        private ObservableCollection<ChatMessage> chatMessages = new ObservableCollection<ChatMessage>();
         private AudioPlayer audioPlayer = new AudioPlayer();
         private string userName = "";
         private ResponseHandler responder;
@@ -19,7 +21,9 @@ namespace CybersecurityBotGUI
         public MainWindow()
         {
             InitializeComponent();
+            ChatListBox.ItemsSource = chatMessages;
         }
+
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             // Play voice greeting
@@ -73,8 +77,8 @@ namespace CybersecurityBotGUI
             // Instantiate the response handler
             responder = new ResponseHandler(userName);
 
-            ChatListBox.Items.Clear();
-            ChatListBox.Items.Add($"Bot: Welcome, {userName}! How can I help you today?");
+            chatMessages.Clear();
+            chatMessages.Add(new ChatMessage { Text = $"Welcome, {userName}! How can I help you today?", IsUser = false });
 
             // Disable name input and enable chat area
             NameTextBox.IsEnabled = false;
@@ -99,12 +103,12 @@ namespace CybersecurityBotGUI
             if (string.IsNullOrWhiteSpace(userMessage))
                 return;
 
-            // Add user message to chat
-            ChatListBox.Items.Add($"You: {userMessage}");
+            // Add user message
+            chatMessages.Add(new ChatMessage { Text = userMessage, IsUser = true });
 
-            // Get bot response using ResponseHandler
+            // Get bot response
             string botReply = responder.GetResponse(userMessage);
-            ChatListBox.Items.Add($"Bot: {botReply}");
+            chatMessages.Add(new ChatMessage { Text = botReply, IsUser = false });
 
             // Clear input and refocus
             UserInputTextBox.Clear();
