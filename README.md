@@ -1,18 +1,22 @@
-﻿# Cybersecurity Awareness Chatbot – Part 1
+﻿# Cybersecurity Awareness Chatbot – Part 2 (GUI)
 
-A console chatbot that educates users about cybersecurity using voice greeting, ASCII art, personalised interaction, and keyword-based tips.
+A WPF desktop application that educates users about cybersecurity. Features a modern dark‑themed chat interface, voice greeting, ASCII art, keyword recognition, random responses, memory, sentiment detection, and conversation flow.
 
 ---
 
 ## Features
 
 - **Voice greeting** – Plays a WAV file on startup.
-- **ASCII art logo** – Displays a cybersecurity‑themed logo.
-- **Personalised interaction** – Asks for the user’s name and uses it in responses.
-- **Keyword‑based responses** – Recognises `password`, `phishing`, `safe browsing`.
-- **Input validation** – Handles empty/long inputs and unknown queries.
-- **Enhanced console UI** – Coloured text, borders, typing effect, red warnings.
-- **Continuous Integration** – GitHub Actions automatically builds the project.
+- **ASCII art logo** – Cybersecurity theme, displayed at the top.
+- **Personalised interaction** – Asks for your name (rejects numbers) and remembers it.
+- **Keyword recognition** – Responds to passwords, phishing, safe browsing, 2FA, updates, malware, social media, backups, Wi‑Fi security, identity theft.
+- **Random responses** – Multiple tips per topic, selected randomly.
+- **Memory** – Remembers last discussed topic and your name.
+- **Sentiment detection** – Detects “worried”, “curious”, “frustrated” and replies empathetically.
+- **Conversation flow** – Handles “another tip”, “tell me more”.
+- **Modern GUI** – Dark theme, coloured chat bubbles (user right/blue, bot left/grey), auto‑scroll, clear chat button.
+- **Continuous Integration** – GitHub Actions builds the WPF project on Windows.
+
 
 ---
 
@@ -20,35 +24,44 @@ A console chatbot that educates users about cybersecurity using voice greeting, 
 
 - .NET 8 SDK
 - Windows (for voice greeting)
+- Visual Studio 2022 (recommended)
 
 ---
 
 ## How to Run
 
-1. Clone:  
-   `git clone https://github.com/EMGPPT/prog6221-g3-2026-part1-st10446555`
-2. Navigate to the project folder:  
-   `cd prog6221-g3-2026-part1-st10446555/"My Cybersecurity Awareness Bot"`
-3. Run:  
-   `dotnet run`  
-   or open in Visual Studio and press F5.
+1. **Clone the repository**  
+   git clone https://github.com/EMGPPT/prog6221-g3-2026-part2-st10446555
+2. **Open the solution**
+   - Double‑click CybersecurityBotGUI.sln in the cloned folder.
+3. **Build and run**
+   - In Visual Studio, press F5 or click Debug → Start Debugging
 
 ---
 
 ## Project Structure
 
-- `Program.cs` – entry point  
-- `ChatBot.cs` – main logic, conversation loop  
-- `ResponseHandler.cs` – keyword detection and responses  
-- `UIHelper.cs` – console colours, typing effect, dividers  
-- `AudioPlayer.cs` – plays voice greeting  
-- `greeting(1).wav` – audio file
-
+.
+├── .github/workflows/dotnet.yml      # CI workflow
+├── CybersecurityBotGUI/              # WPF application
+│   ├── MainWindow.xaml               # GUI layout
+│   ├── MainWindow.xaml.cs            # Code‑behind
+│   ├── ResponseHandler.cs            # Chat logic (keywords, random, memory, sentiment)
+│   ├── AudioPlayer.cs                # Voice greeting
+│   ├── ChatMessage.cs                # Model for chat bubbles
+│   ├── UserBotColorConverter.cs      # Bubble colours
+│   ├── AlignmentConverter.cs         # Bubble alignment
+│   ├── greeting(1).wav               # Voice file
+│   └── CybersecurityBotGUI.csproj
+├── ConsoleApp/                       (optional – old console project)
+├── .gitignore
+└── README.md
 ---
 
 ## Continuous Integration
 
-GitHub Actions builds the solution on every push.
+GitHub Actions builds the WPF project on every push (Windows runner).
+https://github.com/EMGPPT/prog6221-g3-2026-part2-st10446555/actions/workflows/dotnet.yml
 
 
 ---
