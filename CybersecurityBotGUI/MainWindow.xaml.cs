@@ -13,6 +13,7 @@ namespace CybersecurityBotGUI
 
     public partial class MainWindow : Window
     {
+        private List<ConversationEntry> conversationHistory = new List<ConversationEntry>();
         private ObservableCollection<ChatMessage> chatMessages = new ObservableCollection<ChatMessage>();
         private AudioPlayer audioPlayer = new AudioPlayer();
         private string userName = "";
@@ -88,6 +89,7 @@ namespace CybersecurityBotGUI
 
             chatMessages.Clear();
             chatMessages.Add(new ChatMessage { Text = $"Welcome, {userName}! How can I help you today?", IsUser = false });
+            AddConversationEntry("(Initial welcome)", $"Welcome, {userName}! How can I help you today?");
 
             // Disable name input and enable chat area
             NameTextBox.IsEnabled = false;
@@ -111,24 +113,70 @@ namespace CybersecurityBotGUI
             }
         }
 
+        private void AddConversationEntry(string userMsg, string botMsg)
+        {
+            conversationHistory.Add(new ConversationEntry
+            {
+                Timestamp = DateTime.Now,
+                UserMessage = userMsg,
+                BotResponse = botMsg
+            });
+        }
+
+        private string BuildHistoryString()
+        {
+            if (conversationHistory.Count == 0)
+                return "We haven't had a conversation yet. Ask me something about cybersecurity!";
+
+            // Show the latest 10 entries (so the log doesn't get too long)
+            var lastEntries = conversationHistory.Skip(Math.Max(0, conversationHistory.Count - 10)).ToList();
+
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            sb.AppendLine("📋 Here's a summary of our conversation (latest 10 entries):");
+            sb.AppendLine("--------------------------------------------------");
+            int count = 1;
+            foreach (var entry in lastEntries)
+            {
+                sb.AppendLine($"{count}. You: {entry.UserMessage}");
+                sb.AppendLine($"   Bot: {entry.BotResponse}");
+                sb.AppendLine();
+                count++;
+            }
+            return sb.ToString();
+        }
+
         private void SendButton_Click(object sender, RoutedEventArgs e)
         {
             string userMessage = UserInputTextBox.Text.Trim();
             if (string.IsNullOrWhiteSpace(userMessage))
                 return;
 
-            // Add user message
             chatMessages.Add(new ChatMessage { Text = userMessage, IsUser = true });
 
-            // Get bot response
+            // Check for history command
+            if (userMessage.ToLower().Contains("show history") ||
+                userMessage.ToLower().Contains("what did we talk about") ||
+                userMessage.ToLower().Contains("what have you done") ||
+                userMessage.ToLower().Contains("show log"))
+            {
+                string historyText = BuildHistoryString();
+                chatMessages.Add(new ChatMessage { Text = historyText, IsUser = false });
+                ScrollChatToBottom();
+                UserInputTextBox.Clear();
+                UserInputTextBox.Focus();
+                return;
+            }
+
             string botReply = responder.GetResponse(userMessage);
             chatMessages.Add(new ChatMessage { Text = botReply, IsUser = false });
 
-            // Clear input and refocus
-            UserInputTextBox.Clear();
-            UserInputTextBox.Focus();
+            // Store conversation
+            AddConversationEntry(userMessage, botReply);
 
             ScrollChatToBottom();
+            UserInputTextBox.Clear();
+            UserInputTextBox.Focus();
         }
+        
     }
 }
