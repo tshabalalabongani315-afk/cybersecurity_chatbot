@@ -25,7 +25,7 @@ A WPF desktop application that educates users about cybersecurity. Features a mo
 - .NET 8 SDK
 - Windows (for voice greeting)
 - Visual Studio 2022 (recommended)
-
+r
 ---
 
 ## How to Run

@@ -146,14 +146,23 @@ namespace CybersecurityBotGUI
             // Sentiment detection
             if (lower.Contains("worried") || lower.Contains("scared") || lower.Contains("nervous"))
             {
+                string topic = ExtractTopic(lower);
+                if (!string.IsNullOrEmpty(topic))
+                    lastTopic = topic;
                 return $"I understand that cybersecurity can feel overwhelming, {userName}. Don't worry – I'll give you simple, practical tips to stay safe. " + GetRandomTipForTopic(lastTopic);
             }
             if (lower.Contains("curious") || lower.Contains("interested"))
             {
+                string topic = ExtractTopic(lower);
+                if (!string.IsNullOrEmpty(topic))
+                    lastTopic = topic;
                 return $"That's great, {userName}! Curiosity is the first step to becoming cyber‑aware. Let me share a useful tip with you. " + GetRandomTipForTopic(lastTopic);
             }
             if (lower.Contains("frustrated") || lower.Contains("confused"))
             {
+                string topic = ExtractTopic(lower);
+                if (!string.IsNullOrEmpty(topic))
+                    lastTopic = topic;
                 return $"I hear you, {userName}. Cybersecurity can be confusing. Let's take it step by step. " + GetRandomTipForTopic(lastTopic);
             }
 
@@ -284,6 +293,30 @@ namespace CybersecurityBotGUI
                 default:
                     return "Let me give you a general tip: always keep your software updated, use strong passwords, and enable 2FA where possible.";
             }
+        }
+        private string ExtractTopic(string lowerInput)
+        {
+            if (lowerInput.Contains("password") || lowerInput.Contains("passwords"))
+                return "passwords";
+            if (lowerInput.Contains("phish") || lowerInput.Contains("scam"))
+                return "phishing";
+            if (lowerInput.Contains("safe browsing") || lowerInput.Contains("browsing") || lowerInput.Contains("safe web"))
+                return "safe browsing";
+            if (lowerInput.Contains("2fa") || lowerInput.Contains("two factor") || lowerInput.Contains("two-factor"))
+                return "two-factor authentication";
+            if (lowerInput.Contains("update") || lowerInput.Contains("updates") || lowerInput.Contains("patch"))
+                return "software updates";
+            if (lowerInput.Contains("malware") || lowerInput.Contains("virus") || lowerInput.Contains("ransomware"))
+                return "malware protection";
+            if (lowerInput.Contains("social media") || lowerInput.Contains("facebook") || lowerInput.Contains("instagram"))
+                return "social media safety";
+            if (lowerInput.Contains("backup") || lowerInput.Contains("data loss"))
+                return "data backup";
+            if (lowerInput.Contains("wifi") || lowerInput.Contains("wi-fi") || lowerInput.Contains("wireless"))
+                return "wi-fi security";
+            if (lowerInput.Contains("identity theft") || lowerInput.Contains("id theft"))
+                return "identity theft prevention";
+            return null;
         }
     }
 }
