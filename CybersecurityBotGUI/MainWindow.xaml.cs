@@ -112,7 +112,6 @@ namespace CybersecurityBotGUI
                 SendButton_Click(sender, e);
             }
         }
-
         private void AddConversationEntry(string userMsg, string botMsg)
         {
             conversationHistory.Add(new ConversationEntry
