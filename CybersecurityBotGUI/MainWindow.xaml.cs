@@ -1,9 +1,9 @@
-﻿using System.Windows;
+﻿using System.Collections.ObjectModel;
 using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
-using System.Collections.ObjectModel;
 
-// Part 2 
 
 namespace CybersecurityBotGUI
 {
@@ -13,6 +13,9 @@ namespace CybersecurityBotGUI
 
     public partial class MainWindow : Window
     {
+        private QuizHelper quizHelper = new QuizHelper();
+        private List<Button> optionButtons = new List<Button>();
+        private bool quizAnswered = false;
         private DatabaseHelper dbHelper = new DatabaseHelper();
         private List<TaskItem> currentTasks = new List<TaskItem>();
         private TaskItem selectedTask = null;
@@ -407,6 +410,155 @@ namespace CybersecurityBotGUI
 
             // Not a task command
             return null;
+        }
+
+        private void DisplayCurrentQuestion()
+        {
+            // Clear previous options
+            QuizOptionsPanel.Children.Clear();
+            optionButtons.Clear();
+
+            var question = quizHelper.GetCurrentQuestion();
+            if (question == null)
+            {
+                QuizQuestionText.Text = "Quiz finished!";
+                QuizFeedbackText.Text = "";
+                QuizNextButton.Visibility = Visibility.Collapsed;
+                QuizRestartButton.Visibility = Visibility.Visible;
+                UpdateQuizStats();
+                return;
+            }
+
+            QuizQuestionText.Text = question.QuestionText;
+            QuizFeedbackText.Text = "";
+
+            // Create option buttons
+            for (int i = 0; i < question.Options.Count; i++)
+            {
+                int index = i; // capture for closure
+                Button btn = new Button
+                {
+                    Content = question.Options[i],
+                    Tag = index,
+                    Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x3E, 0x3E, 0x3E)),
+                    Foreground = System.Windows.Media.Brushes.White,
+                    BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x55, 0x55, 0x55)),
+                    BorderThickness = new System.Windows.Thickness(1),
+                    Margin = new System.Windows.Thickness(0, 5, 0, 5),
+                    Padding = new System.Windows.Thickness(10, 8, 10, 8),
+                    FontSize = 14,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
+                    Cursor = System.Windows.Input.Cursors.Hand
+                };
+                btn.Click += (s, e) => QuizOption_Click(s, e, index);
+                QuizOptionsPanel.Children.Add(btn);
+                optionButtons.Add(btn);
+            }
+
+            quizAnswered = false;
+            QuizNextButton.Visibility = Visibility.Collapsed;
+            QuizRestartButton.Visibility = Visibility.Collapsed;
+            UpdateQuizStats();
+        }
+        private void UpdateQuizStats()
+        {
+            int total = quizHelper.GetTotalQuestions();
+            int current = quizHelper.GetCurrentQuestionNumber() - 1;
+            if (current < 0) current = 0;
+            QuizProgressText.Text = $"Questions: {current} / {total}";
+            QuizScoreText.Text = $"Score: {quizHelper.GetScore()}";
+        }
+
+        private void QuizOption_Click(object sender, RoutedEventArgs e, int selectedIndex)
+        {
+            if (quizAnswered) return;
+
+            var question = quizHelper.GetCurrentQuestion();
+            if (question == null) return;
+
+            bool isCorrect = quizHelper.SubmitAnswer(selectedIndex);
+            quizAnswered = true;
+
+            // Highlight correct/incorrect answers
+            for (int i = 0; i < optionButtons.Count; i++)
+            {
+                var btn = optionButtons[i];
+                if (i == question.CorrectAnswerIndex)
+                {
+                    btn.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Green);
+                }
+                else if (i == selectedIndex && !isCorrect)
+                {
+                    btn.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Red);
+                }
+                btn.IsEnabled = true;
+            }
+
+            // Show feedback
+            if (isCorrect)
+            {
+                QuizFeedbackText.Text = $"✅ Correct! {question.Explanation}";
+                QuizFeedbackText.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.LightGreen);
+            }
+            else
+            {
+                QuizFeedbackText.Text = $"❌ Incorrect. {question.Explanation}";
+                QuizFeedbackText.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.OrangeRed);
+            }
+
+            UpdateQuizStats();
+
+            // Show Next button if more questions, else Show Restart
+            if (quizHelper.IsQuizActive())
+            {
+                QuizNextButton.Visibility = Visibility.Visible;
+                QuizNextButton.IsEnabled = true;
+            }
+            else
+            {
+                QuizNextButton.Visibility = Visibility.Collapsed;
+                QuizRestartButton.Visibility = Visibility.Visible;
+                // Display final score message
+                int finalScore = quizHelper.GetScore();
+                int total = quizHelper.GetTotalQuestions();
+                string message = finalScore == total ? "🌟 Perfect score! You're a cybersecurity pro!" :
+                                 finalScore >= total * 0.7 ? "👍 Great job! Keep learning!" :
+                                 "📚 Good effort! Review the topics and try again.";
+                QuizFeedbackText.Text += $"\n\n🏁 Quiz finished! Final score: {finalScore}/{total}. {message}";
+                QuizFeedbackText.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.LightSkyBlue);
+            }
+        }
+
+        private void QuizStartButton_Click(object sender, RoutedEventArgs e)
+        {
+            quizHelper.StartQuiz();
+            QuizStartButton.Visibility = Visibility.Collapsed;
+            QuizNextButton.Visibility = Visibility.Collapsed;
+            QuizRestartButton.Visibility = Visibility.Collapsed;
+            DisplayCurrentQuestion();
+        }
+
+        private void QuizNextButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (quizHelper.IsQuizActive())
+            {
+                DisplayCurrentQuestion();
+            }
+            else
+            {
+                QuizNextButton.Visibility = Visibility.Collapsed;
+                QuizRestartButton.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void QuizRestartButton_Click(object sender, RoutedEventArgs e)
+        {
+            quizHelper.StartQuiz();
+            QuizRestartButton.Visibility = Visibility.Collapsed;
+            QuizNextButton.Visibility = Visibility.Collapsed;
+            QuizFeedbackText.Text = "";
+            QuizFeedbackText.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.White);
+            DisplayCurrentQuestion();
         }
     }
 }
