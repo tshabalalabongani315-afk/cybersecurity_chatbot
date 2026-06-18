@@ -155,6 +155,17 @@ namespace CybersecurityBotGUI
 
             chatMessages.Add(new ChatMessage { Text = userMessage, IsUser = true });
 
+            string taskResponse = ProcessTaskCommand(userMessage);
+            if (taskResponse != null)
+            {
+                chatMessages.Add(new ChatMessage { Text = taskResponse, IsUser = false });
+                AddConversationEntry(userMessage, taskResponse);
+                ScrollChatToBottom();
+                UserInputTextBox.Clear();
+                UserInputTextBox.Focus();
+                return;
+            }
+
             // Check for history command
             if (userMessage.ToLower().Contains("show history") ||
                 userMessage.ToLower().Contains("what did we talk about") ||
@@ -256,6 +267,146 @@ namespace CybersecurityBotGUI
                 RefreshTaskList();
                 MessageBox.Show("Task deleted.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
             }
+        }
+
+        private string ProcessTaskCommand(string input)
+        {
+            string lower = input.ToLower().Trim();
+
+            if (lower.StartsWith("add task"))
+            {
+                string taskTitle = input.Substring("add task".Length).Trim();
+                if (string.IsNullOrWhiteSpace(taskTitle))
+                {
+                    return "Please specify a task title. Example: 'add task Enable 2FA'";
+                }
+                var task = new TaskItem
+                {
+                    Title = taskTitle,
+                    Description = "",
+                    ReminderDate = null
+                };
+
+                try
+                {
+                    dbHelper.AddTask(task);
+                    return $"✅ Task '{taskTitle}' added successfully!";
+                }
+                catch (Exception ex)
+                {
+                    return $"❌ Error adding task: {ex.Message}";
+                }
+            }
+            if (lower.Contains("show tasks") || lower.Contains("list tasks"))
+            {
+                var tasks = dbHelper.GetAllTasks();
+                if (tasks.Count == 0)
+                {
+                    return "📋 You have no tasks yet. Use 'add task <title>' to create one.";
+                }
+
+                string result = "📋 **Your Tasks:**\n";
+                foreach (var t in tasks)
+                {
+                    string status = t.IsCompleted ? "✅" : "⏳";
+                    string reminder = t.ReminderDate.HasValue ? $" (reminder: {t.ReminderDate.Value.ToShortDateString()})" : "";
+                    result += $"{status} {t.Title}{reminder}\n";
+                    if (!string.IsNullOrEmpty(t.Description))
+                        result += $"   └ {t.Description}\n";
+                }
+                return result;
+            }
+            if (lower.StartsWith("complete task"))
+            {
+                string taskIdentifier = input.Substring("complete task".Length).Trim();
+                if (string.IsNullOrWhiteSpace(taskIdentifier))
+                {
+                    return "Please specify a task title or ID to complete. Example: 'complete task Enable 2FA'";
+                }
+
+                var tasks = dbHelper.GetAllTasks();
+
+                // Try to find by ID (if user typed a number)
+                if (int.TryParse(taskIdentifier, out int id))
+                {
+                    var task = tasks.Find(t => t.Id == id);
+                    if (task != null && !task.IsCompleted)
+                    {
+                        dbHelper.MarkTaskAsCompleted(task.Id);
+                        return $"✅ Task '{task.Title}' marked as completed!";
+                    }
+                    else if (task != null && task.IsCompleted)
+                    {
+                        return $"ℹ️ Task '{task.Title}' is already completed.";
+                    }
+                    else
+                    {
+                        return $"❌ No task found with ID '{id}'.";
+                    }
+                }
+                else
+                {
+                    // Try by title (case-insensitive)
+                    var task = tasks.Find(t => t.Title.Equals(taskIdentifier, StringComparison.OrdinalIgnoreCase) && !t.IsCompleted);
+                    if (task != null)
+                    {
+                        dbHelper.MarkTaskAsCompleted(task.Id);
+                        return $"✅ Task '{task.Title}' marked as completed!";
+                    }
+                    else
+                    {
+                        // Check if already completed
+                        var completedTask = tasks.Find(t => t.Title.Equals(taskIdentifier, StringComparison.OrdinalIgnoreCase) && t.IsCompleted);
+                        if (completedTask != null)
+                            return $"ℹ️ Task '{taskIdentifier}' is already completed.";
+                        else
+                            return $"❌ No pending task found with title '{taskIdentifier}'.";
+                    }
+                }
+            }
+
+            if (lower.StartsWith("delete task"))
+            {
+                string taskIdentifier = input.Substring("delete task".Length).Trim();
+                if (string.IsNullOrWhiteSpace(taskIdentifier))
+                {
+                    return "Please specify a task title or ID to delete. Example: 'delete task Enable 2FA'";
+                }
+
+                var tasks = dbHelper.GetAllTasks();
+
+                // Try by ID
+                if (int.TryParse(taskIdentifier, out int id))
+                {
+                    var task = tasks.Find(t => t.Id == id);
+                    if (task != null)
+                    {
+                        dbHelper.DeleteTask(task.Id);
+                        return $"🗑️ Task '{task.Title}' deleted.";
+                    }
+                    else
+                    {
+                        return $"❌ No task found with ID '{id}'.";
+                    }
+                }
+                else
+                {
+                    // Try by title
+                    var task = tasks.Find(t => t.Title.Equals(taskIdentifier, StringComparison.OrdinalIgnoreCase));
+                    if (task != null)
+                    {
+                        dbHelper.DeleteTask(task.Id);
+                        return $"🗑️ Task '{task.Title}' deleted.";
+                    }
+                    else
+                    {
+                        return $"❌ No task found with title '{taskIdentifier}'.";
+                    }
+                }
+            }
+
+            // Not a task command
+            return null;
         }
     }
 }
