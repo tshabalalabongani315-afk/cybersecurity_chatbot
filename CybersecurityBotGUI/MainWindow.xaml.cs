@@ -13,6 +13,9 @@ namespace CybersecurityBotGUI
 
     public partial class MainWindow : Window
     {
+        private DatabaseHelper dbHelper = new DatabaseHelper();
+        private List<TaskItem> currentTasks = new List<TaskItem>();
+        private TaskItem selectedTask = null;
         private List<ConversationEntry> conversationHistory = new List<ConversationEntry>();
         private ObservableCollection<ChatMessage> chatMessages = new ObservableCollection<ChatMessage>();
         private AudioPlayer audioPlayer = new AudioPlayer();
@@ -176,6 +179,83 @@ namespace CybersecurityBotGUI
             UserInputTextBox.Clear();
             UserInputTextBox.Focus();
         }
-        
+
+        private void RefreshTaskList()
+        {
+            currentTasks = dbHelper.GetAllTasks();
+            TaskListBox.Items.Clear();
+            foreach (var task in currentTasks)
+            {
+                string status = task.IsCompleted ? "✅" : "⏳";
+                string reminder = task.ReminderDate.HasValue ? task.ReminderDate.Value.ToShortDateString() : "No reminder";
+                string display = $"{status} {task.Title} - {reminder}";
+                TaskListBox.Items.Add(new { Task = task, DisplayText = display });
+            }
+        }
+        private void AddTaskButton_Click(object sender, RoutedEventArgs e)
+        {
+            string title = TaskTitleTextBox.Text.Trim();
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                MessageBox.Show("Task title is required.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var task = new TaskItem
+            {
+                Title = title,
+                Description = TaskDescriptionTextBox.Text.Trim(),
+                ReminderDate = TaskReminderDatePicker.SelectedDate
+            };
+
+            dbHelper.AddTask(task);
+            RefreshTaskList();
+            ClearTaskForm();
+            MessageBox.Show("Task added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void ClearTaskForm()
+        {
+            TaskTitleTextBox.Clear();
+            TaskDescriptionTextBox.Clear();
+            TaskReminderDatePicker.SelectedDate = null;
+        }
+
+        private void CompleteTaskButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (TaskListBox.SelectedItem == null)
+            {
+                MessageBox.Show("Please select a task first.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var selected = (dynamic)TaskListBox.SelectedItem;
+            var task = selected.Task as TaskItem;
+            if (task.IsCompleted)
+            {
+                MessageBox.Show("This task is already completed.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            dbHelper.MarkTaskAsCompleted(task.Id);
+            RefreshTaskList();
+            MessageBox.Show("Task marked as completed!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void DeleteTaskButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (TaskListBox.SelectedItem == null)
+            {
+                MessageBox.Show("Please select a task first.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var selected = (dynamic)TaskListBox.SelectedItem;
+            var task = selected.Task as TaskItem;
+            var result = MessageBox.Show($"Are you sure you want to delete '{task.Title}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                dbHelper.DeleteTask(task.Id);
+                RefreshTaskList();
+                MessageBox.Show("Task deleted.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
     }
 }
