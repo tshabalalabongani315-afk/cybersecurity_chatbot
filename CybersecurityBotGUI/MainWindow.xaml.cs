@@ -1,8 +1,8 @@
 ﻿using System.Collections.ObjectModel;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Text;
 
 
 namespace CybersecurityBotGUI
@@ -13,6 +13,7 @@ namespace CybersecurityBotGUI
 
     public partial class MainWindow : Window
     {
+        private List<ActivityEntry> activityLog = new List<ActivityEntry>();
         private QuizHelper quizHelper = new QuizHelper();
         private List<Button> optionButtons = new List<Button>();
         private bool quizAnswered = false;
@@ -169,6 +170,20 @@ namespace CybersecurityBotGUI
                 return;
             }
 
+            if (userMessage.ToLower().Contains("show activity log") ||
+                userMessage.ToLower().Contains("activity log") ||
+                userMessage.ToLower().Contains("what have you done for me") ||
+                userMessage.ToLower().Contains("show log"))
+            {
+                string logText = GetActivityLogString();
+                chatMessages.Add(new ChatMessage { Text = logText, IsUser = false });
+                AddConversationEntry(userMessage, logText);
+                ScrollChatToBottom();
+                UserInputTextBox.Clear();
+                UserInputTextBox.Focus();
+                return;
+            }
+
             // Check for history command
             if (userMessage.ToLower().Contains("show history") ||
                 userMessage.ToLower().Contains("what did we talk about") ||
@@ -223,6 +238,7 @@ namespace CybersecurityBotGUI
             };
 
             dbHelper.AddTask(task);
+            LogActivity($"Task added: '{task.Title}'");
             RefreshTaskList();
             ClearTaskForm();
             MessageBox.Show("Task added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -250,6 +266,7 @@ namespace CybersecurityBotGUI
                 return;
             }
             dbHelper.MarkTaskAsCompleted(task.Id);
+            LogActivity($"Task completed: '{task.Title}'");
             RefreshTaskList();
             MessageBox.Show("Task marked as completed!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
         }
@@ -267,6 +284,7 @@ namespace CybersecurityBotGUI
             if (result == MessageBoxResult.Yes)
             {
                 dbHelper.DeleteTask(task.Id);
+                LogActivity($"Task deleted: '{task.Title}'");
                 RefreshTaskList();
                 MessageBox.Show("Task deleted.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
             }
@@ -299,6 +317,9 @@ namespace CybersecurityBotGUI
                 {
                     return $"❌ Error adding task: {ex.Message}";
                 }
+                dbHelper.AddTask(task);
+                LogActivity($"Task added: '{taskTitle}'");
+                return $"✅ Task '{taskTitle}' added successfully!";
             }
             if (lower.Contains("show tasks") || lower.Contains("list tasks"))
             {
@@ -385,6 +406,7 @@ namespace CybersecurityBotGUI
                     if (task != null)
                     {
                         dbHelper.DeleteTask(task.Id);
+                        LogActivity($"Task deleted: '{task.Title}'");
                         return $"🗑️ Task '{task.Title}' deleted.";
                     }
                     else
@@ -521,6 +543,7 @@ namespace CybersecurityBotGUI
                 // Display final score message
                 int finalScore = quizHelper.GetScore();
                 int total = quizHelper.GetTotalQuestions();
+                LogActivity($"Quiz finished. Score: {finalScore}/{total}");
                 string message = finalScore == total ? "🌟 Perfect score! You're a cybersecurity pro!" :
                                  finalScore >= total * 0.7 ? "👍 Great job! Keep learning!" :
                                  "📚 Good effort! Review the topics and try again.";
@@ -532,6 +555,7 @@ namespace CybersecurityBotGUI
         private void QuizStartButton_Click(object sender, RoutedEventArgs e)
         {
             quizHelper.StartQuiz();
+            LogActivity("Quiz started");
             QuizStartButton.Visibility = Visibility.Collapsed;
             QuizNextButton.Visibility = Visibility.Collapsed;
             QuizRestartButton.Visibility = Visibility.Collapsed;
@@ -560,5 +584,37 @@ namespace CybersecurityBotGUI
             QuizFeedbackText.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.White);
             DisplayCurrentQuestion();
         }
+        private void LogActivity(string description)
+        {
+            activityLog.Add(new ActivityEntry
+            {
+                Timestamp = DateTime.Now,
+                Description = description
+            });
+
+            if (activityLog.Count > 100)
+                activityLog.RemoveAt(0);
+        }
+        private string GetActivityLogString()
+        {
+            if (activityLog.Count == 0)
+                return "📋 No activity recorded yet. Try adding a task or starting the quiz.";
+
+            // Get the latest 10 entries
+            var lastEntries = activityLog.Skip(Math.Max(0, activityLog.Count - 10)).ToList();
+
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            sb.AppendLine("📋 **Recent Activity Log (last 10 actions):**");
+            sb.AppendLine("--------------------------------------------------");
+            int count = 1;
+            foreach (var entry in lastEntries)
+            {
+                sb.AppendLine($"{count}. {entry.ToString()}");
+                count++;
+            }
+            return sb.ToString();
+        }
+
+
     }
 }
