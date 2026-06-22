@@ -250,7 +250,26 @@ namespace CybersecurityBotGUI
             }
             if (lower.Contains("help") || lower.Contains("what can i ask"))
             {
-                return "You can ask me about:\n- Password safety\n- Phishing scams\n- Safe browsing\n- Two-factor authentication (2FA)\n- Software updates\n- Malware & viruses\n- Social media privacy\n- Data backup\n- Wi‑Fi security\n- Identity theft prevention\nOr say 'how are you' or 'who are you' to chat.";
+                return "You can ask me about:\n" +
+                       "- Password safety\n" +
+                       "- Phishing scams\n" +
+                       "- Safe browsing\n" +
+                       "- Two-factor authentication (2FA)\n" +
+                       "- Software updates\n" +
+                       "- Malware & viruses\n" +
+                       "- Social media privacy\n" +
+                       "- Data backup\n" +
+                       "- Wi‑Fi security\n" +
+                       "- Identity theft prevention\n\n" +
+                       "💬 You can also manage tasks and quiz by typing:\n" +
+                       "   • 'add task <title>' – add a new task\n" +
+                       "   • 'show tasks' – list all your tasks\n" +
+                       "   • 'complete task <title>' – mark a task as done\n" +
+                       "   • 'delete task <title>' – remove a task\n" +
+                       "   • 'start quiz' – begin the cybersecurity quiz\n" +
+                       "   • 'show activity log' – see recent bot actions\n" +
+                       "   • 'show history' – see our conversation history\n\n" +
+                       "Or just say 'how are you' or 'who are you' to chat!";
             }
             if (lower.Contains("thank"))
             {
