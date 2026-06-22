@@ -1,25 +1,68 @@
-﻿# Cybersecurity Awareness Chatbot – Part 2 (GUI)
+﻿# Cybersecurity Awareness Chatbot – Full POE
 
-A WPF desktop application that educates users about cybersecurity. Features a modern dark‑themed chat interface, voice greeting, ASCII art, keyword recognition, random responses, memory, sentiment detection, and conversation flow.
+A comprehensive WPF desktop application that educates users about cybersecurity. Features include a conversational chatbot, voice greeting, ASCII art, keyword-based responses with random tips, sentiment detection, memory, conversation flow, task management with MySQL database, a cybersecurity quiz, activity logging, and natural language command parsing.
+
+---
+
+## Table of Contents
+1. [Features](#features)
+2. [Technologies Used](#technologies-used)
+3. [Requirements](#requirements)
+4. [How to Run](#how-to-run)
+5. [Database Setup](#database-setup)
+6. [Project Structure](#project-structure)
+7. [Continuous Integration](#continuous-integration)
+8. [Video Presentation](#video-presentation)
+9. [References](#references)
+10. [Acknowledgements](#acknowledgements)
 
 ---
 
 ## Features
 
-- **Voice greeting** – Plays a WAV file on startup.
-- **ASCII art logo** – Cybersecurity theme, displayed at the top.
-- **Personalised interaction** – Asks for your name (rejects numbers) and remembers it.
-- **Keyword recognition** – Responds to passwords, phishing, safe browsing, 2FA, updates, malware, social media, backups, Wi‑Fi security, identity theft.
-- **Random responses** – Multiple tips per topic, selected randomly.
-- **Memory** – Remembers last discussed topic and your name.
-- **Sentiment detection** – Detects “worried”, “curious”, “frustrated” and replies empathetically.
-- **Conversation flow** – Handles “another tip”, “tell me more”.
-- **Modern GUI** – Dark theme, coloured chat bubbles (user right/blue, bot left/grey), auto‑scroll, clear chat button.
-- **Continuous Integration** – GitHub Actions builds the WPF project on Windows.
+### Part 1 – Console Foundation
+- **Voice greeting** – Plays a WAV file on startup
+- **ASCII art logo** – Cybersecurity-themed logo
+- **Personalised interaction** – Asks for name (rejects numbers) and uses it in responses
+- **Keyword responses** – Covers passwords, phishing, safe browsing
+- **Input validation** – Handles empty/long inputs
+- **Enhanced console UI** – Coloured text, borders, typing effect
 
+### Part 2 – GUI Upgrade
+- **Modern WPF interface** – Dark theme with chat bubbles
+- **Random responses** – Multiple tips per topic, selected randomly
+- **Memory** – Remembers last topic and user name
+- **Sentiment detection** – Responds empathetically to "worried", "curious", "frustrated"
+- **Conversation flow** – Handles "another tip", "tell me more"
+- **Conversation history** – View chat history with "show history"
+- **10+ cybersecurity topics** – Passwords, phishing, safe browsing, 2FA, updates, malware, social media, backups, Wi‑Fi security, identity theft
+
+### Part 3 – Advanced Features
+- **Task Assistant with MySQL** – Add, view, complete, and delete tasks stored in a database
+- **Cybersecurity Mini-Game (Quiz)** – 12+ questions with multiple-choice, instant feedback, and score tracking
+- **Activity Log** – Tracks all bot actions (tasks added, quiz started, etc.)
+- **NLP Simulation** – Flexible command parsing via chat:
+  - `add task <title>`
+  - `show tasks`
+  - `complete task <title>`
+  - `delete task <title>`
+  - `start quiz`
+  - `show activity log`
+  - `show history`
 
 ---
 
+## Technologies Used
+
+- **C#** – Core programming language
+- **.NET 8** – Framework
+- **WPF (Windows Presentation Foundation)** – GUI framework
+- **MySQL** – Database for task storage
+- **MySql.Data** – MySQL connector for C#
+- **GitHub Actions** – Continuous Integration (CI)
+- **XAML** – UI design
+
+---
 ## Requirements
 
 - .NET 8 SDK
@@ -30,38 +73,37 @@ r
 
 ## How to Run
 
-1. **Clone the repository**  
-   git clone https://github.com/EMGPPT/prog6221-g3-2026-part2-st10446555
-2. **Open the solution**
-   - Double‑click CybersecurityBotGUI.sln in the cloned folder.
-3. **Build and run**
-   - In Visual Studio, press F5 or click Debug → Start Debugging
+1. Clone: `git clone https://github.com/EMGPPT/prog6221-g3-2026-part2-st10446555.git`
+2. Open `CybersecurityBotGUI.sln` in Visual Studio.
+3. Restore NuGet packages.
+4. Set up MySQL (see below).
+5. Update `DatabaseHelper.cs` with your MySQL password.
+6. Press `F5` to run.
 
 ---
 
-## Project Structure
+## Database Setup
 
-- .github/workflows/dotnet.yml      # CI workflow
-- CybersecurityBotGUI/              # WPF application
-	- MainWindow.xaml               # GUI layout
-	- MainWindow.xaml.cs            # Code‑behind
-	- ResponseHandler.cs            # Chat logic (keywords, random, memory, sentiment)
-	- AudioPlayer.cs                # Voice greeting
-	- ChatMessage.cs                # Model for chat bubbles
-	- UserBotColorConverter.cs      # Bubble colours
-	- AlignmentConverter.cs         # Bubble alignment
-	- greeting(1).wav               # Voice file
-	- CybersecurityBotGUI.csproj
-- ConsoleApp/                       ( old console project)
-- .gitignore
-- README.md
+``sql
+CREATE DATABASE IF NOT EXISTS CybersecurityBotDB;
+USE CybersecurityBotDB;
+CREATE TABLE Tasks (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    Title VARCHAR(100) NOT NULL,
+    Description TEXT,
+    ReminderDate DATETIME NULL,
+    IsCompleted BOOLEAN DEFAULT FALSE,
+    CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+---
 
 ---
 
 ## Continuous Integration
 
-GitHub Actions builds the WPF project on every push (Windows runner).
-https://github.com/EMGPPT/prog6221-g3-2026-part2-st10446555/actions/workflows/dotnet.yml
+GitHub Actions builds on every push (Windows).
+https://github.com/EMGPPT/prog6221-g3-2026-poe-st10446555/actions
 
 
 ---
