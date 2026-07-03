@@ -1,4 +1,4 @@
-﻿# Cybersecurity Awareness Chatbot – Full POE
+﻿# Cybersecurity Awareness Chatbot –
 
 A comprehensive WPF desktop application that educates users about cybersecurity. Features include a conversational chatbot, voice greeting, ASCII art, keyword-based responses with random tips, sentiment detection, memory, conversation flow, task management with MySQL database, a cybersecurity quiz, activity logging, and natural language command parsing.
 
@@ -12,9 +12,8 @@ A comprehensive WPF desktop application that educates users about cybersecurity.
 5. [Database Setup](#database-setup)
 6. [Project Structure](#project-structure)
 7. [Continuous Integration](#continuous-integration)
-8. [Video Presentation](#video-presentation)
-9. [References](#references)
-10. [Acknowledgements](#acknowledgements)
+8. [References](#references)
+9. [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -98,26 +97,9 @@ CREATE TABLE Tasks (
 
 ---
 
----
-
-## Continuous Integration
-
-GitHub Actions builds on every push (Windows).
-https://github.com/EMGPPT/prog6221-g3-2026-poe-st10446555/actions
-
-
----
-
-## Video Presentation
-
-https://youtu.be/ne0-PbYwu4s
-
----
-
 ## Acknowledgements
 
 - ASCII art adapted from asciiart.eu
-- Voice greeting recorded by student
 - South African Department of Cybersecurity campaign concept
 
 ---
